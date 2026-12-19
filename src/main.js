@@ -1,4 +1,5 @@
 import './app.css';
+import farmFreshLogo from '../farmfresh-uganda-logo.png';
 import { backend, supabase } from './backend.js';
 import { nextOrderStatus } from './data.js';
 
@@ -124,7 +125,7 @@ function header() {
   return `
     <header class="market-header">
       <a class="brand-lockup" href="#" data-action="navigate" data-view="shop" aria-label="FarmFresh home">
-        <img class="brand-logo" src="/FarmFresh_Logo_Horizontal_Dark.png" alt="">
+        <img class="brand-logo" src="${farmFreshLogo}" alt="FarmFresh Uganda">
         <span><span class="brand-title">FarmFresh Uganda</span><br><span class="brand-subtitle">Fresh from the source</span></span>
       </a>
       <nav class="market-nav" aria-label="Main navigation">
@@ -146,6 +147,27 @@ function footer() {
   </footer>`;
 }
 
+function bottomNavigation() {
+  const cartCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  const items = [
+    ['shop', 'Home', '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>'],
+    ['cart', 'Cart', '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'],
+    ['orders', 'Orders', '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
+    ['baskets', 'Baskets', '<path d="M3 9h18l-2 12H5L3 9Z"/><path d="m8 9 4-6 4 6"/>'],
+    ['account', 'Account', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
+  ];
+  return `<nav class="bottom-nav" aria-label="Main navigation">
+    ${items.map(([view, label, icon]) => {
+      const active = state.view === view || (view === 'account' && ['supplier', 'admin', 'inbox'].includes(state.view));
+      const badge = view === 'cart' ? cartCount : 0;
+      return `<button class="nav-btn ${active ? 'active' : ''}" data-action="navigate" data-view="${view}" aria-current="${active ? 'page' : 'false'}">
+        <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>${badge ? `<span class="cart-badge">${badge}</span>` : ''}</span>
+        <span>${label}</span>
+      </button>`;
+    }).join('')}
+  </nav>`;
+}
+
 function pageTitle(title, subtitle, action = '') {
   return `<div class="screen-title-row"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${action}</div>`;
 }
@@ -162,14 +184,18 @@ function renderShop() {
   const cartCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
   return `
     <section class="market-hero">
-      <div class="hero-kicker">Farm to table · Kampala</div>
-      <h1>Fresh from the source.</h1>
-      <p>Browse a test catalog of Ugandan produce, fish and meat. Order from local suppliers and follow each order through the demo fulfillment workflow.</p>
-      <div class="trust-strip"><span>Verified-supplier workflow</span><span>Stock-aware test catalog</span><span>UGX pricing</span></div>
+      <div class="hero-top">
+        <span class="loc-pill">📍 Kampala, Uganda</span>
+        <button class="hero-cart-btn" data-action="navigate" data-view="cart" aria-label="Open cart, ${cartCount} items">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+          ${cartCount ? `<span class="hero-cart-count">${cartCount}</span>` : ''}
+        </button>
+      </div>
+      <h1>Fresh from the source. 🌱</h1>
+      <p>Verified farmers &amp; suppliers · Fresh Ugandan produce delivered to you.</p>
     </section>
     <div class="section-heading">
-      <div><h2>Shop the marketplace</h2><p>${cartCount ? `${cartCount} item${cartCount === 1 ? '' : 's'} in your cart` : 'Fresh demo products from sample Kampala suppliers'}</p></div>
-      <button class="button button-primary" data-action="navigate" data-view="cart">Cart · ${cartCount}</button>
+      <div><h2>Fresh picks</h2><p>${cartCount ? `${cartCount} item${cartCount === 1 ? '' : 's'} in your cart` : 'From our local farmers and suppliers'}</p></div>
     </div>
     <form class="search-controls" data-form="search">
       <label class="visually-hidden" for="catalog-search">Search products or suppliers</label>
@@ -310,6 +336,9 @@ function renderAccount() {
         <p class="panel-subtitle">${esc(user.email)} · ${esc(user.role)}${user.isDemo ? ' · Demo session' : ''}</p>
         ${user.role === 'vendor' ? `<p class="panel-subtitle">Supplier status: ${esc(currentVendor()?.approval_status || 'application not submitted')}</p>` : ''}
         <div class="order-actions">
+          ${user.role === 'vendor' ? '<button class="button button-primary" data-action="navigate" data-view="supplier">Open supplier portal</button>' : ''}
+          ${user.role === 'admin' ? '<button class="button button-primary" data-action="navigate" data-view="admin">Open admin console</button>' : ''}
+          <button class="button button-secondary" data-action="navigate" data-view="inbox">Notifications</button>
           <button class="button button-secondary" data-action="signout">Sign out</button>
           ${user.isDemo ? '<button class="button button-danger" data-action="reset-demo">Reset demo data</button>' : ''}
         </div>
@@ -464,7 +493,7 @@ function render() {
     ${state.error ? `<div class="error-banner" role="alert">${esc(state.error)}</div>` : ''}
     ${state.success ? `<div class="success-banner" role="status">${esc(state.success)}</div>` : ''}
     ${renderContent()}${footer()}
-    </main>${state.toast ? `<div class="toast-message" role="status">${esc(state.toast)}</div>` : ''}`;
+    </main>${bottomNavigation()}${state.toast ? `<div class="toast-message" role="status">${esc(state.toast)}</div>` : ''}`;
 }
 
 async function runAction(action) {
