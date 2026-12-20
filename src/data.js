@@ -7,18 +7,49 @@ export const demoVendors = [
   { id: 'demo-pending-v1', name: 'Fresh Roots Cooperative', location: 'Kawempe, Kampala', category: 'produce', description: 'Demo supplier application awaiting admin review.', approval_status: 'pending', is_demo: true },
 ];
 
+const productImagesByName = {
+  'sukuma wiki (kale)': '/product-images/leafy-greens.jpg',
+  'nakati (african nightshade)': '/product-images/leafy-greens.jpg',
+  'fresh tomatoes': '/product-images/tomatoes.jpg',
+  'tilapia (whole)': '/product-images/whole-fish.jpg',
+  'nile perch fillet': '/product-images/whole-fish.jpg',
+  'beef (stewing)': '/product-images/beef.jpg',
+  'free-range chicken': '/product-images/whole-chicken.jpg',
+  'sweet mangoes': '/product-images/mangoes.jpg',
+  'avocados (hass)': '/product-images/avocado.jpg',
+  broccoli: '/product-images/broccoli.jpg',
+  'fresh carrots': '/product-images/carrots.jpg',
+};
+
+const productImagesByCategory = {
+  produce: '/product-images/leafy-greens.jpg',
+  meat: '/product-images/beef.jpg',
+  fish: '/product-images/whole-fish.jpg',
+  fruit: '/product-images/mangoes.jpg',
+  dairy: '/product-images/leafy-greens.jpg',
+};
+
+export function productImageFor(product) {
+  const suppliedImage = String(product?.image_url || '').trim();
+  if (suppliedImage.startsWith('/') || /^https:\/\//i.test(suppliedImage)) return suppliedImage;
+  const productName = String(product?.name || '').trim().toLowerCase();
+  if (Object.hasOwn(productImagesByName, productName)) return productImagesByName[productName];
+  if (Object.hasOwn(productImagesByCategory, product?.category)) return productImagesByCategory[product.category];
+  return productImagesByCategory.produce;
+}
+
 export const demoProducts = [
-  { id: 'demo-p1', vendor_id: 'demo-v1', name: 'Sukuma Wiki (Kale)', description: 'Fresh bunch, picked for the demo catalog.', category: 'produce', unit: 'bunch', price_ugx: 3500, stock_quantity: 40, emoji: '🥬', origin: 'Mukono' },
-  { id: 'demo-p2', vendor_id: 'demo-v1', name: 'Nakati (African Nightshade)', description: 'Traditional Ugandan leafy greens.', category: 'produce', unit: 'bunch', price_ugx: 2500, stock_quantity: 32, emoji: '🌿', origin: 'Mukono' },
-  { id: 'demo-p3', vendor_id: 'demo-v1', name: 'Fresh Tomatoes', description: 'Ripe tomatoes sold by the kilogram.', category: 'produce', unit: 'kg', price_ugx: 5000, stock_quantity: 28, emoji: '🍅', origin: 'Mukono' },
-  { id: 'demo-p4', vendor_id: 'demo-v2', name: 'Tilapia (Whole)', description: 'Whole fresh tilapia, sold by weight.', category: 'fish', unit: 'kg', price_ugx: 18000, stock_quantity: 18, emoji: '🐟', origin: 'Lake Victoria' },
-  { id: 'demo-p5', vendor_id: 'demo-v2', name: 'Nile Perch Fillet', description: 'Filleted Nile perch, sold by weight.', category: 'fish', unit: 'kg', price_ugx: 25000, stock_quantity: 12, emoji: '🐠', origin: 'Lake Victoria' },
-  { id: 'demo-p6', vendor_id: 'demo-v3', name: 'Beef (Stewing)', description: 'Fresh stewing beef, sold by the kilogram.', category: 'meat', unit: 'kg', price_ugx: 22000, stock_quantity: 20, emoji: '🥩', origin: 'Kampala' },
-  { id: 'demo-p7', vendor_id: 'demo-v3', name: 'Free-Range Chicken', description: 'Whole chicken, sold per bird.', category: 'meat', unit: 'whole', price_ugx: 35000, stock_quantity: 10, emoji: '🍗', origin: 'Kampala' },
-  { id: 'demo-p8', vendor_id: 'demo-v4', name: 'Sweet Mangoes', description: 'Seasonal mangoes, sold by the kilogram.', category: 'fruit', unit: 'kg', price_ugx: 8000, stock_quantity: 25, emoji: '🥭', origin: 'Masaka' },
-  { id: 'demo-p9', vendor_id: 'demo-v4', name: 'Avocados (Hass)', description: 'Three fresh avocados per pack.', category: 'fruit', unit: 'pack of 3', price_ugx: 6000, stock_quantity: 0, emoji: '🥑', origin: 'Masaka' },
-  { id: 'demo-p10', vendor_id: 'demo-v5', name: 'Broccoli', description: 'Fresh broccoli sold per head.', category: 'produce', unit: 'head', price_ugx: 7000, stock_quantity: 14, emoji: '🥦', origin: 'Wakiso' },
-  { id: 'demo-p11', vendor_id: 'demo-v5', name: 'Fresh Carrots', description: 'Fresh carrots sold per bunch.', category: 'produce', unit: 'bunch', price_ugx: 4000, stock_quantity: 22, emoji: '🥕', origin: 'Wakiso' },
+  { id: 'demo-p1', vendor_id: 'demo-v1', name: 'Sukuma Wiki (Kale)', description: 'Fresh bunch, picked for the demo catalog.', category: 'produce', unit: 'bunch', price_ugx: 3500, stock_quantity: 40, image_url: '/product-images/leafy-greens.jpg', origin: 'Mukono' },
+  { id: 'demo-p2', vendor_id: 'demo-v1', name: 'Nakati (African Nightshade)', description: 'Traditional Ugandan leafy greens.', category: 'produce', unit: 'bunch', price_ugx: 2500, stock_quantity: 32, image_url: '/product-images/leafy-greens.jpg', origin: 'Mukono' },
+  { id: 'demo-p3', vendor_id: 'demo-v1', name: 'Fresh Tomatoes', description: 'Ripe tomatoes sold by the kilogram.', category: 'produce', unit: 'kg', price_ugx: 5000, stock_quantity: 28, image_url: '/product-images/tomatoes.jpg', origin: 'Mukono' },
+  { id: 'demo-p4', vendor_id: 'demo-v2', name: 'Tilapia (Whole)', description: 'Whole fresh tilapia, sold by weight.', category: 'fish', unit: 'kg', price_ugx: 18000, stock_quantity: 18, image_url: '/product-images/whole-fish.jpg', origin: 'Lake Victoria' },
+  { id: 'demo-p5', vendor_id: 'demo-v2', name: 'Nile Perch Fillet', description: 'Filleted Nile perch, sold by weight.', category: 'fish', unit: 'kg', price_ugx: 25000, stock_quantity: 12, image_url: '/product-images/whole-fish.jpg', origin: 'Lake Victoria' },
+  { id: 'demo-p6', vendor_id: 'demo-v3', name: 'Beef (Stewing)', description: 'Fresh stewing beef, sold by the kilogram.', category: 'meat', unit: 'kg', price_ugx: 22000, stock_quantity: 20, image_url: '/product-images/beef.jpg', origin: 'Kampala' },
+  { id: 'demo-p7', vendor_id: 'demo-v3', name: 'Free-Range Chicken', description: 'Whole chicken, sold per bird.', category: 'meat', unit: 'whole', price_ugx: 35000, stock_quantity: 10, image_url: '/product-images/whole-chicken.jpg', origin: 'Kampala' },
+  { id: 'demo-p8', vendor_id: 'demo-v4', name: 'Sweet Mangoes', description: 'Seasonal mangoes, sold by the kilogram.', category: 'fruit', unit: 'kg', price_ugx: 8000, stock_quantity: 25, image_url: '/product-images/mangoes.jpg', origin: 'Masaka' },
+  { id: 'demo-p9', vendor_id: 'demo-v4', name: 'Avocados (Hass)', description: 'Three fresh avocados per pack.', category: 'fruit', unit: 'pack of 3', price_ugx: 6000, stock_quantity: 0, image_url: '/product-images/avocado.jpg', origin: 'Masaka' },
+  { id: 'demo-p10', vendor_id: 'demo-v5', name: 'Broccoli', description: 'Fresh broccoli sold per head.', category: 'produce', unit: 'head', price_ugx: 7000, stock_quantity: 14, image_url: '/product-images/broccoli.jpg', origin: 'Wakiso' },
+  { id: 'demo-p11', vendor_id: 'demo-v5', name: 'Fresh Carrots', description: 'Fresh carrots sold per bunch.', category: 'produce', unit: 'bunch', price_ugx: 4000, stock_quantity: 22, image_url: '/product-images/carrots.jpg', origin: 'Wakiso' },
 ];
 
 export const demoBasketPlans = [

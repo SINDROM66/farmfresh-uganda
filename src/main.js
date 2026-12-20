@@ -1,7 +1,7 @@
 import './app.css';
 import farmFreshLogo from '../farmfresh-uganda-logo.png';
 import { backend, supabase } from './backend.js';
-import { nextOrderStatus } from './data.js';
+import { nextOrderStatus, productImageFor } from './data.js';
 
 const root = document.getElementById('appWrapper');
 const categories = [
@@ -54,6 +54,11 @@ function niceStatus(status) {
 
 function vendorFor(product) {
   return product.vendor || state.vendors.find((vendor) => vendor.id === product.vendor_id) || {};
+}
+
+function productImageMarkup(product) {
+  const alt = esc(product.name);
+  return `<img class="product-image" src="${esc(productImageFor(product))}" alt="${alt}" loading="lazy" decoding="async"><span class="product-image-fallback" hidden>${alt}</span>`;
 }
 
 function currentVendor() {
@@ -210,7 +215,7 @@ function renderShop() {
         const vendor = vendorFor(product);
         const stock = Number(product.stock_quantity || 0);
         return `<article class="product-card">
-          <div class="product-picture" aria-hidden="true">${esc(product.emoji || '🥬')}</div>
+          <div class="product-picture">${productImageMarkup(product)}</div>
           <div class="product-card-body">
             <h3>${esc(product.name)}</h3>
             <p class="product-description">${esc(product.description || 'Fresh item from a local supplier.')}</p>
@@ -247,7 +252,7 @@ function renderCart() {
     const product = state.products.find((candidate) => candidate.id === item.id);
     if (!product) return '';
     return `<div class="cart-line">
-      <div class="cart-emoji">${esc(product.emoji || '🥬')}</div>
+      <div class="cart-photo">${productImageMarkup(product)}</div>
       <div><div class="cart-line-title">${esc(product.name)}</div><div class="cart-line-sub">${money(product.price_ugx)} / ${esc(product.unit)}</div></div>
       <div class="quantity-control">
         <button data-action="quantity" data-id="${esc(product.id)}" data-delta="-1" aria-label="Decrease quantity">−</button>
@@ -415,13 +420,14 @@ function renderSupplier() {
         <div class="field"><label for="product-unit">Unit</label><input id="product-unit" name="unit" placeholder="kg, bunch, litre" required></div>
         <div class="field"><label for="product-stock">Available stock</label><input id="product-stock" name="stock_quantity" type="number" min="0" step="1" required></div>
         <div class="field"><label for="product-origin">Origin</label><input id="product-origin" name="origin" placeholder="District or source"></div>
+        <div class="field full"><label for="product-image-url">HTTPS product image URL (optional)</label><input id="product-image-url" name="image_url" type="url" placeholder="https://..."></div>
         <div class="field full"><label for="product-description">Description</label><textarea id="product-description" name="description"></textarea></div>
         <div class="field full"><button class="button button-primary" type="submit">Add product to catalog</button></div>
       </form>
     </section>
     <section class="panel"><h2>Inventory</h2>
       ${products.length ? products.map((product) => `<div class="product-manage-row">
-        <div><div class="product-manage-name">${esc(product.emoji || '🥬')} ${esc(product.name)}</div><div class="product-manage-meta">${money(product.price_ugx)} / ${esc(product.unit)} · ${esc(product.category)}</div></div>
+        <div class="product-manage-summary"><div class="product-manage-photo">${productImageMarkup(product)}</div><div><div class="product-manage-name">${esc(product.name)}</div><div class="product-manage-meta">${money(product.price_ugx)} / ${esc(product.unit)} · ${esc(product.category)}</div></div></div>
         <form class="inline-stock" data-form="product-update" data-id="${esc(product.id)}">
           <label class="visually-hidden" for="stock-${esc(product.id)}">Available stock</label><input id="stock-${esc(product.id)}" name="stock" type="number" min="0" step="1" value="${Number(product.stock_quantity)}" aria-label="Available stock">
           <label class="visually-hidden" for="price-${esc(product.id)}">Price in UGX</label><input id="price-${esc(product.id)}" name="price" type="number" min="0" step="1" value="${Number(product.price_ugx)}" aria-label="Price in UGX">
@@ -457,7 +463,7 @@ function renderAdmin() {
     </div>`).join('')}</section>
     <section class="panel"><h2>Product listings</h2>
       ${state.adminProducts.length ? state.adminProducts.slice(0, 40).map((product) => `<div class="product-manage-row">
-        <div><div class="product-manage-name">${esc(product.emoji || '🥬')} ${esc(product.name)}</div><div class="product-manage-meta">${esc(product.vendor?.name || 'Supplier')} · ${money(product.price_ugx)} / ${esc(product.unit)}</div></div>
+        <div class="product-manage-summary"><div class="product-manage-photo">${productImageMarkup(product)}</div><div><div class="product-manage-name">${esc(product.name)}</div><div class="product-manage-meta">${esc(product.vendor?.name || 'Supplier')} · ${money(product.price_ugx)} / ${esc(product.unit)}</div></div></div>
         <span class="status-pill ${product.is_active === false ? 'rejected' : 'approved'}">${product.is_active === false ? 'Hidden' : 'Active'}</span>
         <button class="button ${product.is_active === false ? 'button-primary' : 'button-danger'} button-small" data-action="toggle-product" data-id="${esc(product.id)}" data-active="${product.is_active === false ? 'true' : 'false'}">${product.is_active === false ? 'Publish' : 'Hide'}</button>
       </div>`).join('') : '<p class="panel-subtitle">Products appear after suppliers are approved and publish listings.</p>'}
@@ -634,6 +640,14 @@ root.addEventListener('click', async (event) => {
   await runAction(button.dataset.action);
 });
 
+root.addEventListener('error', (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.classList.contains('product-image')) return;
+  image.hidden = true;
+  const fallback = image.nextElementSibling;
+  if (fallback) fallback.hidden = false;
+}, true);
+
 root.addEventListener('input', (event) => {
   if (event.target.id === 'catalog-search') state.search = event.target.value;
 });
@@ -717,7 +731,7 @@ root.addEventListener('submit', async (event) => {
         unit: values.unit.trim(),
         price_ugx: Number(values.price_ugx),
         stock_quantity: Number(values.stock_quantity),
-        emoji: '🥬',
+        image_url: values.image_url.trim(),
         origin: values.origin.trim(),
       }, state.user);
       await loadData();

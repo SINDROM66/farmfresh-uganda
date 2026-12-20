@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { demoBasketPlans, demoProducts, demoVendors, nextOrderStatus } from './data.js';
+import { demoBasketPlans, demoProducts, demoVendors, nextOrderStatus, productImageFor } from './data.js';
 
 const STORAGE_KEY = 'farmfresh-marketplace-demo-v2';
 const DEMO_SESSION_KEY = 'farmfresh-marketplace-demo-session';
@@ -73,6 +73,7 @@ function mapProduct(row) {
   return {
     ...row,
     price_ugx: row.price_ugx,
+    image_url: productImageFor(row),
     vendor: row.vendor || row.vendors || demoData.vendors.find((vendor) => vendor.id === row.vendor_id),
   };
 }

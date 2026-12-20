@@ -20,6 +20,22 @@ Open the Vite URL and choose **Sign in → Continue as ...**. Demo actions are s
 
 Use **Reset demo data** from the demo account page to restore the starter catalog. The demo never charges money and should not be used to store customer personal data.
 
+## Product photos
+
+The sample catalog uses bundled Unsplash photos under the [Unsplash License](https://unsplash.com/license). They are representative demo images and may not depict the exact product, supplier, or Ugandan source. Replace them with supplier-approved product photos before taking real orders. Suppliers can provide an HTTPS photo URL when adding a product; existing products use the bundled photo defaults when `image_url` is empty.
+
+| Asset | Photo source |
+|---|---|
+| Leafy greens | [Unsplash photo](https://images.unsplash.com/photo-1576045057995-568f588f82fb) |
+| Tomatoes | [Unsplash photo](https://images.unsplash.com/photo-1546094096-0df4bcaaa337) |
+| Fish | [Unsplash photo](https://images.unsplash.com/photo-1510130387422-82bed34b37e9) |
+| Beef | [Unsplash photo](https://images.unsplash.com/photo-1607623814075-e51df1bdc82f) |
+| Whole chicken | [Unsplash photo](https://images.unsplash.com/photo-1587593810167-a84920ea0781) |
+| Mangoes | [Unsplash photo](https://images.unsplash.com/photo-1553279768-865429fa0078) |
+| Avocado | [Unsplash photo](https://images.unsplash.com/photo-1523049673857-eb18f1d7b578) |
+| Broccoli | [Unsplash photo](https://images.unsplash.com/photo-1459411621453-7b03977f4bfc) |
+| Carrots | [Unsplash photo](https://images.unsplash.com/photo-1445282768818-728615cc910a) |
+
 ## Connect Supabase for shared accounts and data
 
 1. Create a Supabase project.

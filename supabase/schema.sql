@@ -32,7 +32,7 @@ create table if not exists public.products (
   price_ugx integer not null check (price_ugx >= 0),
   stock_quantity integer not null default 0 check (stock_quantity >= 0),
   image_url text not null default '',
-  emoji text not null default '🥬',
+  emoji text not null default '',
   origin text not null default '',
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
@@ -676,18 +676,18 @@ insert into public.vendors(id, name, location, category, description, approval_s
   ('10000000-0000-4000-8000-000000000006', 'Fresh Roots Cooperative', 'Kawempe, Kampala', 'produce', 'Seeded test supplier application for the admin review workflow.', 'pending', true)
 on conflict (id) do nothing;
 
-insert into public.products(id, vendor_id, name, description, category, unit, price_ugx, stock_quantity, emoji, origin, image_url) values
-  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Sukuma Wiki (Kale)', 'Fresh bunch, picked for the demo catalog.', 'produce', 'bunch', 3500, 40, '🥬', 'Mukono', ''),
-  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Nakati (African Nightshade)', 'Traditional Ugandan leafy greens.', 'produce', 'bunch', 2500, 32, '🌿', 'Mukono', ''),
-  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Fresh Tomatoes', 'Ripe tomatoes sold by the kilogram.', 'produce', 'kg', 5000, 28, '🍅', 'Mukono', ''),
-  ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'Tilapia (Whole)', 'Whole fresh tilapia, sold by weight.', 'fish', 'kg', 18000, 18, '🐟', 'Lake Victoria', ''),
-  ('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000002', 'Nile Perch Fillet', 'Filleted Nile perch, sold by weight.', 'fish', 'kg', 25000, 12, '🐠', 'Lake Victoria', ''),
-  ('20000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000003', 'Beef (Stewing)', 'Fresh stewing beef, sold by the kilogram.', 'meat', 'kg', 22000, 20, '🥩', 'Kampala', ''),
-  ('20000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000003', 'Free-Range Chicken', 'Whole chicken, sold per bird.', 'meat', 'whole', 35000, 10, '🍗', 'Kampala', ''),
-  ('20000000-0000-4000-8000-000000000008', '10000000-0000-4000-8000-000000000004', 'Sweet Mangoes', 'Seasonal mangoes, sold by the kilogram.', 'fruit', 'kg', 8000, 25, '🥭', 'Masaka', ''),
-  ('20000000-0000-4000-8000-000000000009', '10000000-0000-4000-8000-000000000004', 'Avocados (Hass)', 'Three fresh avocados per pack.', 'fruit', 'pack of 3', 6000, 0, '🥑', 'Masaka', ''),
-  ('20000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000005', 'Broccoli', 'Fresh broccoli sold per head.', 'produce', 'head', 7000, 14, '🥦', 'Wakiso', ''),
-  ('20000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000005', 'Fresh Carrots', 'Fresh carrots sold per bunch.', 'produce', 'bunch', 4000, 22, '🥕', 'Wakiso', '')
+insert into public.products(id, vendor_id, name, description, category, unit, price_ugx, stock_quantity, origin, image_url) values
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Sukuma Wiki (Kale)', 'Fresh bunch, picked for the demo catalog.', 'produce', 'bunch', 3500, 40, 'Mukono', '/product-images/leafy-greens.jpg'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Nakati (African Nightshade)', 'Traditional Ugandan leafy greens.', 'produce', 'bunch', 2500, 32, 'Mukono', '/product-images/leafy-greens.jpg'),
+  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Fresh Tomatoes', 'Ripe tomatoes sold by the kilogram.', 'produce', 'kg', 5000, 28, 'Mukono', '/product-images/tomatoes.jpg'),
+  ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'Tilapia (Whole)', 'Whole fresh tilapia, sold by weight.', 'fish', 'kg', 18000, 18, 'Lake Victoria', '/product-images/whole-fish.jpg'),
+  ('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000002', 'Nile Perch Fillet', 'Filleted Nile perch, sold by weight.', 'fish', 'kg', 25000, 12, 'Lake Victoria', '/product-images/whole-fish.jpg'),
+  ('20000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000003', 'Beef (Stewing)', 'Fresh stewing beef, sold by the kilogram.', 'meat', 'kg', 22000, 20, 'Kampala', '/product-images/beef.jpg'),
+  ('20000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000003', 'Free-Range Chicken', 'Whole chicken, sold per bird.', 'meat', 'whole', 35000, 10, 'Kampala', '/product-images/whole-chicken.jpg'),
+  ('20000000-0000-4000-8000-000000000008', '10000000-0000-4000-8000-000000000004', 'Sweet Mangoes', 'Seasonal mangoes, sold by the kilogram.', 'fruit', 'kg', 8000, 25, 'Masaka', '/product-images/mangoes.jpg'),
+  ('20000000-0000-4000-8000-000000000009', '10000000-0000-4000-8000-000000000004', 'Avocados (Hass)', 'Three fresh avocados per pack.', 'fruit', 'pack of 3', 6000, 0, 'Masaka', '/product-images/avocado.jpg'),
+  ('20000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000005', 'Broccoli', 'Fresh broccoli sold per head.', 'produce', 'head', 7000, 14, 'Wakiso', '/product-images/broccoli.jpg'),
+  ('20000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000005', 'Fresh Carrots', 'Fresh carrots sold per bunch.', 'produce', 'bunch', 4000, 22, 'Wakiso', '/product-images/carrots.jpg')
 on conflict (id) do nothing;
 
 insert into public.basket_plans(id, name, description, price_ugx, contents) values
